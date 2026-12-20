@@ -31,7 +31,7 @@ jobs:
       - run: composer install --no-interaction --prefer-dist
       - run: composer audit
       - run: vendor/bin/pint --test
-      - run: vendor/bin/phpstan analyse --no-progress
+      - run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
       - run: php artisan test
       - run: docker build -t kuralive-php-backend:ci .
 
