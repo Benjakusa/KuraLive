@@ -23,7 +23,7 @@ jobs:
           php-version: '8.3'
           extensions: bcmath, intl, pdo_pgsql, redis
           coverage: none
-      - run: pecl install scrypt-2.0.1 && echo 'extension=scrypt.so' > "$(php -r 'echo PHP_CONFIG_FILE_SCAN_DIR;')/20-scrypt.ini"
+      - run: sudo pecl install scrypt-2.0.1 && echo 'extension=scrypt.so' | sudo tee "$(php -r 'echo PHP_CONFIG_FILE_SCAN_DIR;')/20-scrypt.ini" >/dev/null
       - uses: actions/cache@v4
         with:
           path: php-backend/vendor
