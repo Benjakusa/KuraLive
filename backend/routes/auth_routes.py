@@ -74,7 +74,7 @@ def _utcnow() -> datetime:
 @auth_bp.route("/signup", methods=["POST"])
 @limiter.limit("5/minute")
 def signup():
-    data = request.get_json()
+    data = request.get_json(silent=True)
     if not data:
         return jsonify({"error": "Request body required"}), 400
 
@@ -124,7 +124,7 @@ def signup():
 @auth_bp.route("/login", methods=["POST"])
 @limiter.limit("10/minute")
 def login():
-    data = request.get_json()
+    data = request.get_json(silent=True)
     if not data:
         return jsonify({"error": "Request body required"}), 400
 
@@ -212,7 +212,7 @@ def logout_all():
 @auth_bp.route("/forgot-password", methods=["POST"])
 @limiter.limit("3/minute")
 def forgot_password():
-    data = request.get_json()
+    data = request.get_json(silent=True)
     if not data:
         return jsonify({"error": "Request body required"}), 400
 
@@ -237,7 +237,7 @@ def forgot_password():
 @auth_bp.route("/reset-password", methods=["POST"])
 @limiter.limit("5/minute")
 def reset_with_token():
-    data = request.get_json()
+    data = request.get_json(silent=True)
     if not data:
         return jsonify({"error": "Request body required"}), 400
 
@@ -273,7 +273,7 @@ def reset_with_token():
 @auth_bp.route("/change-password", methods=["POST"])
 @login_required
 def change_password():
-    data = request.get_json()
+    data = request.get_json(silent=True)
     if not data:
         return jsonify({"error": "Request body required"}), 400
 

@@ -1,6 +1,7 @@
 import os
 import sys
 import pytest
+from flask.testing import FlaskClient
 
 os.environ.setdefault("SECRET_KEY", "test-secret-key-for-testing-only")
 os.environ.setdefault(
@@ -8,6 +9,17 @@ os.environ.setdefault(
     "postgresql://postgres:postgres@localhost:5432/uchaguzi360_test",
 )
 os.environ.setdefault("FLASK_DEBUG", "false")
+
+
+class HTTPSFlaskClient(FlaskClient):
+    def open(self, *args, **kwargs):
+        kwargs.setdefault("base_url", "https://localhost")
+        if kwargs.get("method", "GET").upper() in {"POST", "PUT", "PATCH", "DELETE"}:
+            headers = dict(kwargs.get("headers") or {})
+            if not any(key.lower() == "origin" for key in headers):
+                headers["Origin"] = "http://localhost:5173"
+            kwargs["headers"] = headers
+        return super().open(*args, **kwargs)
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
@@ -24,6 +36,8 @@ def app():
 
 @pytest.fixture(scope="session")
 def client(app):
+    # Production Flask-Talisman redirects HTTP requests when debug is disabled.
+    app.test_client_class = HTTPSFlaskClient
     return app.test_client()
 
 
@@ -52,6 +66,7 @@ def db(db_pool):
         "elections",
         "stations",
         "audit_log",
+        "password_reset_tokens",
         "users",
     ]
     for t in tables:

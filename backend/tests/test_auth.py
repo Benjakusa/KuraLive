@@ -101,6 +101,9 @@ class TestLogin:
         assert "auth_token" in cookies
         assert "HttpOnly" in cookies
         assert "Secure" in cookies
+        assert "Path=/" in cookies
+        assert "SameSite=Lax" in cookies
+        assert "Max-Age=2592000" in cookies
 
 
 @pytest.mark.usefixtures("db")
@@ -162,7 +165,7 @@ class TestPasswordReset:
     def test_reset_password(self, client):
         from database import query
         from utils.helpers import generate_token
-        from datetime import datetime, timedelta
+        from datetime import datetime, timedelta, timezone
 
         client.post(
             "/api/auth/signup",
@@ -175,8 +178,8 @@ class TestPasswordReset:
         )
         token = generate_token()
         query(
-            "INSERT INTO user_sessions (token, user_id, expires_at) VALUES (%s, %s, %s)",
-            (token, user["id"], datetime.utcnow() + timedelta(hours=1)),
+            "INSERT INTO password_reset_tokens (token, user_id, expires_at) VALUES (%s, %s, %s)",
+            (token, user["id"], datetime.now(timezone.utc) + timedelta(hours=1)),
         )
         resp = client.post(
             "/api/auth/reset-password",

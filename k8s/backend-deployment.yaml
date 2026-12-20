@@ -1,66 +1,210 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: kuralive-backend
+  name: kuralive-php-api
   labels:
     app: kuralive
-    tier: backend
+    tier: php-api
 spec:
-  replicas: 3
+  replicas: 4
   selector:
     matchLabels:
       app: kuralive
-      tier: backend
+      tier: php-api
   template:
     metadata:
       labels:
         app: kuralive
-        tier: backend
+        tier: php-api
+    spec:
+      terminationGracePeriodSeconds: 60
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: kuralive
+              tier: php-api
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: kuralive
+              tier: php-api
+      containers:
+        - name: php-api
+          image: kuralive-php-api:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8000
+          envFrom:
+            - secretRef:
+                name: kuralive-secrets
+          env:
+            - name: APP_ENV
+              value: production
+            - name: APP_DEBUG
+              value: "false"
+            - name: OCTANE_WORKERS
+              value: "4"
+            - name: OCTANE_MAX_REQUESTS
+              value: "1000"
+          resources:
+            requests:
+              cpu: 500m
+              memory: 768Mi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+          startupProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            periodSeconds: 5
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            periodSeconds: 15
+            timeoutSeconds: 2
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+          lifecycle:
+            preStop:
+              exec:
+                command: ["/bin/sh", "-c", "sleep 10"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kuralive-php-api
+spec:
+  type: ClusterIP
+  selector:
+    app: kuralive
+    tier: php-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kuralive-php-worker
+  labels:
+    app: kuralive
+    tier: php-worker
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: kuralive
+      tier: php-worker
+  template:
+    metadata:
+      labels:
+        app: kuralive
+        tier: php-worker
+    spec:
+      terminationGracePeriodSeconds: 150
+      containers:
+        - name: worker
+          image: kuralive-php-api:latest
+          imagePullPolicy: Always
+          command: ["php", "artisan", "queue:work", "redis", "--queue=sms,default", "--sleep=1", "--tries=3", "--timeout=120"]
+          envFrom:
+            - secretRef:
+                name: kuralive-secrets
+          env:
+            - name: APP_ENV
+              value: production
+            - name: APP_DEBUG
+              value: "false"
+          resources:
+            requests:
+              cpu: 250m
+              memory: 384Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kuralive-php-scheduler
+  labels:
+    app: kuralive
+    tier: php-scheduler
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kuralive
+      tier: php-scheduler
+  template:
+    metadata:
+      labels:
+        app: kuralive
+        tier: php-scheduler
     spec:
       containers:
-      - name: web
-        image: kuralive-backend:latest
-        imagePullPolicy: Always
-        ports:
-        - containerPort: 5000
-        envFrom:
-        - secretRef:
-            name: kuralive-secrets
-        resources:
-          requests:
-            cpu: 250m
-            memory: 256Mi
-          limits:
-            cpu: 500m
-            memory: 512Mi
-        livenessProbe:
-          httpGet:
-            path: /api/health
-            port: 5000
-          initialDelaySeconds: 15
-          periodSeconds: 15
-        readinessProbe:
-          httpGet:
-            path: /api/health
-            port: 5000
-          initialDelaySeconds: 5
-          periodSeconds: 5
+        - name: scheduler
+          image: kuralive-php-api:latest
+          imagePullPolicy: Always
+          command: ["php", "artisan", "schedule:work"]
+          envFrom:
+            - secretRef:
+                name: kuralive-secrets
+          env:
+            - name: APP_ENV
+              value: production
+            - name: APP_DEBUG
+              value: "false"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 768Mi
 ---
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: kuralive-backend-hpa
+  name: kuralive-php-api-hpa
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: kuralive-backend
-  minReplicas: 3
-  maxReplicas: 15
+    name: kuralive-php-api
+  minReplicas: 4
+  maxReplicas: 20
   metrics:
-  - type: Resource
-    resource:
-      name: cpu
-      target:
-        type: Utilization
-        averageUtilization: 80
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 55
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: kuralive-php-api-pdb
+spec:
+  minAvailable: 3
+  selector:
+    matchLabels:
+      app: kuralive
+      tier: php-api

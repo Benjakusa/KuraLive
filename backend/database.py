@@ -37,20 +37,14 @@ def get_pool():
 
 
 def get_db():
+    """Return a context manager that leases a live connection from the pool."""
     return get_pool().connection()
 
 
 @contextmanager
 def transaction():
-    conn = get_db()
-    try:
+    with get_db() as conn:
         yield conn
-        conn.commit()
-    except Exception:
-        conn.rollback()
-        raise
-    finally:
-        conn.close()
 
 
 MAX_RETRIES = 3
@@ -59,26 +53,22 @@ MAX_RETRIES = 3
 def query(sql, params=None, fetchone=False, fetchall=False):
     last_exc = None
     for attempt in range(MAX_RETRIES):
-        conn = get_db()
         try:
-            with conn.cursor(row_factory=dict_row) as cur:
-                cur.execute(sql, params)
-                if fetchone:
-                    return cur.fetchone()
-                if fetchall:
-                    return cur.fetchall()
-                conn.commit()
-                return cur.rowcount
+            with get_db() as conn:
+                with conn.cursor(row_factory=dict_row) as cur:
+                    cur.execute(sql, params)
+                    if fetchone:
+                        return cur.fetchone()
+                    if fetchall:
+                        return cur.fetchall()
+                    return cur.rowcount
         except Exception as e:
-            conn.rollback()
             if _is_retryable(e) and attempt < MAX_RETRIES - 1:
                 last_exc = e
                 logger.warning(f"Query retry {attempt + 1}/{MAX_RETRIES}: {e}")
                 time.sleep(0.1 * (2**attempt))
             else:
                 raise
-        finally:
-            conn.close()
     raise last_exc  # type: ignore[misc]
 
 
@@ -107,10 +97,9 @@ def close_pool():
 
 def check_db_health():
     try:
-        conn = get_db()
-        with conn.cursor() as cur:
-            cur.execute("SELECT 1")
-        conn.close()
+        with get_db() as conn:
+            with conn.cursor() as cur:
+                cur.execute("SELECT 1")
         return True, None
     except Exception as e:
         return False, str(e)

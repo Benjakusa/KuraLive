@@ -5,6 +5,16 @@
 *.env
 
 # Backend
+php-backend/vendor/
+php-backend/.env
+php-backend/bootstrap/cache/*.php
+php-backend/storage/logs/*.log
+php-backend/storage/framework/cache/data/*
+php-backend/storage/framework/sessions/*
+php-backend/storage/framework/views/*
+php-backend/.phpunit.cache/
+php-backend/.pint.cache
+php-backend/storage/framework/cache/phpstan/
 backend/venv/
 backend/__pycache__/
 backend/**/__pycache__/
@@ -44,3 +54,6 @@ load_test/k6_summary*.json
 load_test/*.log
 load_test/monitor.log
 load_test/monitor.pid
+load-tests/results/
+e2e-tests/node_modules/
+docs/migration/test-reports/artifacts/

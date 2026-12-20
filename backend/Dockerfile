@@ -40,7 +40,7 @@ ENV PYTHONUNBUFFERED=1
 ENV FLASK_DEBUG=false
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-    CMD curl -f http://localhost:5000/api/health || exit 1
+    CMD curl -f http://localhost:5000/health || exit 1
 
 EXPOSE 5000
 

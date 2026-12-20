@@ -64,7 +64,7 @@ CREATE TABLE IF NOT EXISTS users (
     permissions VARCHAR(20) DEFAULT 'edit',
     submission_status VARCHAR(20) DEFAULT 'Pending',
     manager_id UUID REFERENCES users(id) ON DELETE SET NULL,
-    admin_secret VARCHAR(10),
+    admin_secret VARCHAR(255),
     force_password_reset BOOLEAN DEFAULT true,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -190,7 +190,6 @@ CREATE INDEX IF NOT EXISTS idx_user_sessions_expires ON user_sessions(expires_at
 CREATE INDEX IF NOT EXISTS idx_stations_manager_id_id ON stations(manager_id, id);
 CREATE INDEX IF NOT EXISTS idx_users_manager_id_id_agent ON users(manager_id, id) WHERE role = 'agent';
 CREATE INDEX IF NOT EXISTS idx_results_manager_ts ON results(manager_id, timestamp DESC);
-CREATE INDEX IF NOT EXISTS idx_sms_campaigns_manager ON sms_campaigns(manager_id, created_at DESC);
 
 -- =====================================================
 -- PASSWORD RESET TOKENS (separate from auth sessions)

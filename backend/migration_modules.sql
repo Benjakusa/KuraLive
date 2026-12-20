@@ -29,6 +29,9 @@ CREATE TABLE IF NOT EXISTS sms_templates (
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+CREATE INDEX IF NOT EXISTS idx_sms_campaigns_manager
+    ON sms_campaigns(manager_id, created_at DESC);
+
 -- =====================================================
 -- MODULE 2: CAMPAIGN PLANNER
 -- =====================================================

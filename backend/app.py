@@ -45,7 +45,11 @@ app = Flask(__name__)
 app.config.from_object(Config)
 app.config["DEBUG"] = Config.FLASK_DEBUG
 
-_uri = Config.DATABASE_URL.replace("postgres://", "postgresql://") if Config.DATABASE_URL else ""
+_uri = Config.DATABASE_URL or ""
+if _uri.startswith("postgres://"):
+    _uri = "postgresql://" + _uri[len("postgres://"):]
+if _uri.startswith("postgresql://"):
+    _uri = "postgresql+psycopg://" + _uri[len("postgresql://"):]
 app.config["SQLALCHEMY_DATABASE_URI"] = _uri
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
@@ -63,10 +67,11 @@ _cache_config = {
 cache.init_app(app, config=_cache_config)
 
 _limiter_config = {
-    "storage_uri": Config.REDIS_URL or "memory://",
-    "default_limits": ["5000 per hour"] if not Config.DISABLE_RATE_LIMIT else [],
-    "enabled": not Config.DISABLE_RATE_LIMIT,
+    "RATELIMIT_STORAGE_URI": Config.REDIS_URL or "memory://",
+    "RATELIMIT_DEFAULT": "5000 per hour" if not Config.DISABLE_RATE_LIMIT else None,
+    "RATELIMIT_ENABLED": not Config.DISABLE_RATE_LIMIT,
 }
+app.config.update(_limiter_config)
 limiter.init_app(app)
 
 # ---------------------------------------------------------------------------
@@ -188,6 +193,7 @@ def home():
 
 
 @app.route("/health")
+@talisman(force_https=False)
 def health():
     db_ok, db_error = check_db_health()
     redis_ok = _check_redis_health()

@@ -19,13 +19,15 @@ spec:
     spec:
       containers:
       - name: pgbouncer
-        image: edoburu/pgbouncer:1.21.0
+        image: edoburu/pgbouncer:latest@sha256:60da975e9d47dd4785df5f855ee803dd54a185cc9509a6c81497b18756cabc08
         env:
         - name: DATABASE_URL
           valueFrom:
             secretKeyRef:
               name: kuralive-secrets
               key: DATABASE_URL_DIRECT
+        - name: AUTH_TYPE
+          value: scram-sha-256
         - name: MAX_CLIENT_CONN
           value: "5000"
         - name: DEFAULT_POOL_SIZE
@@ -33,7 +35,7 @@ spec:
         - name: POOL_MODE
           value: "transaction"
         ports:
-        - containerPort: 6432
+        - containerPort: 5432
 ---
 apiVersion: v1
 kind: Service
@@ -43,7 +45,7 @@ spec:
   type: ClusterIP
   ports:
   - port: 6432
-    targetPort: 6432
+    targetPort: 5432
   selector:
     app: kuralive
     tier: database-pool
