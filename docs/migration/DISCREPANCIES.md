@@ -78,6 +78,9 @@ is stopped at the owner's direction, so measured load results are unavailable.
   checks). These are unrelated to the API URL change and have not been edited.
   `npm run build` passes and the bundle is served from the PHP frontend profile.
   Browser journey tests beyond signup/dashboard remain pending.
+- The legacy enterprise workflow's Flake8 check reports pre-existing style
+  violations throughout the Flask tree. The workflow now runs a Python syntax
+  check and keeps its Flask tests; PHP style checks run in the Laravel CI job.
 - `npm audit` currently reports 25 frontend dependency advisories (2 low, 6
   moderate, 15 high and 2 critical). Most are transitive, but `xlsx` has direct
   high severity advisories and no npm-provided fix. Dependency changes would
