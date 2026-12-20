@@ -22,7 +22,7 @@ COPY docker/opcache.ini /usr/local/etc/php/conf.d/opcache.ini
 COPY docker/request-limits.ini /usr/local/etc/php/conf.d/zz-request-limits.ini
 RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
     && chmod +x /var/www/html/rr \
-    && chown -R www-data:www-data storage bootstrap/cache /var/www/html/rr /var/www/html/.rr.yaml
+    && chown -R www-data:www-data storage bootstrap/cache /var/www/html/rr /var/www/html/rr.yaml
 USER www-data
 EXPOSE 8000
-CMD ["sh", "-c", "exec php artisan octane:start --server=roadrunner --rr-config=.rr.yaml --host=0.0.0.0 --port=8000 --workers=\"${OCTANE_WORKERS:-4}\" --max-requests=\"${OCTANE_MAX_REQUESTS:-1000}\""]
+CMD ["sh", "-c", "exec php artisan octane:start --server=roadrunner --rr-config=rr.yaml --host=0.0.0.0 --port=8000 --workers=\"${OCTANE_WORKERS:-4}\" --max-requests=\"${OCTANE_MAX_REQUESTS:-1000}\""]

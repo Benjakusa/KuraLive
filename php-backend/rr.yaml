@@ -1,0 +1,13 @@
+version: '3'
+
+server:
+  command: 'php artisan octane:roadrunner-worker'
+  relay: pipes
+
+http:
+  address: 0.0.0.0:8000
+  pool:
+    num_workers: 4
+    max_jobs: 1000
+    allocate_timeout: 60s
+    destroy_timeout: 60s
