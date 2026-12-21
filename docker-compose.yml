@@ -108,17 +108,14 @@ services:
       dockerfile: Dockerfile
     ports:
       - "8000:8000"
-    environment: &php_environment
+    env_file:
+      - ./php-backend/.env
+    environment: &php_neon_environment
       APP_NAME: KuraLive
       APP_ENV: ${APP_ENV:-local}
       APP_KEY: ${APP_KEY:-base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}
       APP_DEBUG: ${APP_DEBUG:-true}
       APP_URL: http://localhost:8000
-      DB_CONNECTION: pgsql
-      DATABASE_URL: postgresql://postgres:postgres@pgbouncer:5432/uchaguzi360
-      DATABASE_URL_DIRECT: postgresql://postgres:postgres@db:5432/uchaguzi360
-      DB_READ_URL: ${DB_READ_URL:-postgresql://postgres:postgres@pgbouncer:5432/uchaguzi360}
-      DB_STICKY: "true"
       REDIS_URL: redis://redis:6379/0
       REDIS_CACHE_URL: redis://redis:6379/0
       REDIS_QUEUE_URL: redis://redis:6379/1
@@ -157,7 +154,9 @@ services:
       context: ./php-backend
       dockerfile: Dockerfile
     command: ["php", "artisan", "queue:work", "redis", "--queue=sms,default", "--sleep=1", "--tries=3", "--timeout=120"]
-    environment: *php_environment
+    env_file:
+      - ./php-backend/.env
+    environment: *php_neon_environment
     depends_on:
       php-api:
         condition: service_healthy
@@ -168,7 +167,9 @@ services:
       context: ./php-backend
       dockerfile: Dockerfile
     command: ["php", "artisan", "schedule:work"]
-    environment: *php_environment
+    env_file:
+      - ./php-backend/.env
+    environment: *php_neon_environment
     depends_on:
       php-api:
         condition: service_healthy
@@ -192,7 +193,13 @@ services:
     build:
       context: ./php-backend
       dockerfile: docker/fpm/Dockerfile
-    environment: *php_environment
+    environment: &php_environment
+      <<: *php_neon_environment
+      DB_CONNECTION: pgsql
+      DATABASE_URL: postgresql://postgres:postgres@pgbouncer:5432/uchaguzi360
+      DATABASE_URL_DIRECT: postgresql://postgres:postgres@db:5432/uchaguzi360
+      DB_READ_URL: ${DB_READ_URL:-postgresql://postgres:postgres@pgbouncer:5432/uchaguzi360}
+      DB_STICKY: "true"
     depends_on:
       db:
         condition: service_healthy
