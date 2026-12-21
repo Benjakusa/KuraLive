@@ -28,8 +28,11 @@ def _set_auth_cookie(response, token, max_age_days=30):
         token,
         max_age=max_age,
         httponly=True,
+        # The Vercel frontend and Render API are cross-site. Production
+        # browsers require SameSite=None; Secure to send the session cookie
+        # with credentialed API requests between them.
         secure=not Config.FLASK_DEBUG,
-        samesite="Lax",
+        samesite="Lax" if Config.FLASK_DEBUG else "None",
         path="/",
     )
 
@@ -41,7 +44,7 @@ def _clear_auth_cookie(response):
         max_age=0,
         httponly=True,
         secure=not Config.FLASK_DEBUG,
-        samesite="Lax",
+        samesite="Lax" if Config.FLASK_DEBUG else "None",
         path="/",
     )
 
