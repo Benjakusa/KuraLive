@@ -1,0 +1,46 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["fra1"],
+  "services": {
+    "app": {
+      "root": ".",
+      "entrypoint": "Dockerfile",
+      "runtime": "container"
+    }
+  },
+  "daemons": {
+    "queue-worker": {
+      "root": ".",
+      "entrypoint": "Dockerfile",
+      "command": [
+        "php",
+        "artisan",
+        "queue:work",
+        "database",
+        "--queue=sms,default",
+        "--sleep=1",
+        "--tries=3",
+        "--timeout=120"
+      ],
+      "instances": {
+        "fra1": 1
+      }
+    },
+    "scheduler": {
+      "root": ".",
+      "entrypoint": "Dockerfile",
+      "command": ["php", "artisan", "schedule:work"],
+      "instances": {
+        "fra1": 1
+      }
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "app"
+      }
+    }
+  ]
+}

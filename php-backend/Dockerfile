@@ -25,4 +25,4 @@ RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framewor
     && chown -R www-data:www-data storage bootstrap/cache /var/www/html/rr /var/www/html/rr.yaml
 USER www-data
 EXPOSE 8000
-CMD ["sh", "-c", "exec php artisan octane:start --server=roadrunner --rr-config=rr.yaml --host=0.0.0.0 --port=8000 --workers=\"${OCTANE_WORKERS:-4}\" --max-requests=\"${OCTANE_MAX_REQUESTS:-1000}\""]
+CMD ["sh", "-c", "exec php artisan octane:start --server=roadrunner --rr-config=rr.yaml --host=0.0.0.0 --port=\"${PORT:-8000}\" --workers=\"${OCTANE_WORKERS:-4}\" --max-requests=\"${OCTANE_MAX_REQUESTS:-1000}\""]
