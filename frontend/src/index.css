@@ -113,6 +113,24 @@
   --overlay-bg: rgba(0, 0, 0, 0.7);
 }
 
+:root[data-theme="light"] {
+  --color-bg: #f5f8f8;
+  --color-surface: #ffffff;
+  --color-surface-alt: #e6f2f0;
+  --color-text-main: #102222;
+  --color-text-muted: #526766;
+  --color-border: #c8d6d4;
+  --color-primary: #087d78;
+  --color-primary-light: rgba(8, 125, 120, 0.1);
+  --color-accent: #087d78;
+  --shadow-sm: 0 1px 3px rgba(13, 37, 36, 0.06);
+  --shadow-md: 0 4px 12px rgba(13, 37, 36, 0.1);
+  --shadow-lg: 0 8px 30px rgba(13, 37, 36, 0.14);
+  --shadow-teal: 0 4px 20px rgba(8, 125, 120, 0.18);
+  --overlay-bg: rgba(0, 0, 0, 0.55);
+  color-scheme: light;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;

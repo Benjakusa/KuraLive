@@ -1,17 +1,22 @@
-import { createContext, useContext, useEffect } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 
 const ThemeContext = createContext();
 
 export const ThemeProvider = ({ children }) => {
-    const darkMode = true;
+    const [darkMode, setDarkMode] = useState(() => localStorage.getItem('theme') !== 'light');
+
+    const toggleTheme = () => {
+        setDarkMode((current) => !current);
+    };
 
     useEffect(() => {
-        document.documentElement.setAttribute('data-theme', 'dark');
-        localStorage.setItem('theme', 'dark');
-    }, []);
+        const theme = darkMode ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('theme', theme);
+    }, [darkMode]);
 
     return (
-        <ThemeContext.Provider value={{ darkMode }}>
+        <ThemeContext.Provider value={{ darkMode, toggleTheme }}>
             {children}
         </ThemeContext.Provider>
     );

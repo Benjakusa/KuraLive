@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import QRCode from 'react-qr-code';
-import { FaArrowLeft, FaEnvelope, FaHome, FaLock, FaUser, FaUserShield, FaUserTie } from 'react-icons/fa';
+import { FaArrowLeft, FaEnvelope, FaHome, FaLock, FaMoon, FaSun, FaUser, FaUserShield, FaUserTie } from 'react-icons/fa';
 import { useAuth } from '../contexts/AuthContext';
+import { useTheme } from '../contexts/ThemeContext';
 import api from '../lib/api';
 
 const Login = () => {
     const [stage, setStage] = useState('choose');
     const [role, setRole] = useState(null);
-    const [isLogin, setIsLogin] = useState(true);
+    const isLogin = stage !== 'manager-signup';
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [name, setName] = useState('');
@@ -21,6 +22,7 @@ const Login = () => {
     const [resetEmail, setResetEmail] = useState('');
     const [resetSent, setResetSent] = useState(false);
     const { login, signup, completeAdminMfa } = useAuth();
+    const { darkMode, toggleTheme } = useTheme();
     const navigate = useNavigate();
 
     const getRedirectPath = (user) => {
@@ -31,7 +33,7 @@ const Login = () => {
 
     const beginLogin = (selectedRole) => {
         setRole(selectedRole);
-        setStage(selectedRole === 'admin' ? 'credentials' : 'tenant-role');
+        setStage(selectedRole === 'admin' ? 'admin-login' : 'tenant-role');
         setError('');
     };
 
@@ -81,12 +83,17 @@ const Login = () => {
         setError('');
         setShowForgotPassword(false);
         setResetSent(false);
-        setStage(role === 'admin' ? 'choose' : role ? 'tenant-role' : 'choose');
         if (stage === 'mfa') {
-            setStage('credentials');
+            setStage('admin-login');
             setEnrollment(null);
             setChallenge('');
+            return;
         }
+        if (stage === 'tenant-role' || stage === 'admin-login') {
+            setStage('choose');
+            return;
+        }
+        setStage('tenant-role');
     };
 
     const fieldStyle = { paddingLeft: '3rem' };
@@ -94,7 +101,12 @@ const Login = () => {
     return (
         <main style={{ display: 'flex', minHeight: '100vh', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--color-bg)', padding: 'var(--space-4)' }}>
             <section className="card" style={{ width: '100%', maxWidth: 440, padding: 'var(--space-8) var(--space-6)' }}>
-                <Link to="/" style={{ color: 'var(--color-text-muted)', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: '0.9rem' }}><FaHome /> Return to Homepage</Link>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-4)' }}>
+                    <Link to="/" style={{ color: 'var(--color-text-muted)', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: '0.9rem' }}><FaHome /> Return to Homepage</Link>
+                    <button type="button" onClick={toggleTheme} aria-label={`Switch to ${darkMode ? 'light' : 'dark'} mode`} title={`Switch to ${darkMode ? 'light' : 'dark'} mode`} style={{ width: 40, height: 40, display: 'grid', placeItems: 'center', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', background: 'var(--color-surface)', color: 'var(--color-text-main)', cursor: 'pointer' }}>
+                        {darkMode ? <FaSun /> : <FaMoon />}
+                    </button>
+                </div>
                 <header style={{ textAlign: 'center', margin: 'var(--space-7) 0 var(--space-6)' }}>
                     <h1 style={{ fontSize: '2rem', margin: 0 }}><span style={{ background: 'linear-gradient(135deg, var(--teal), var(--aqua))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Uchaguzi</span><span style={{ color: '#e5de00' }}>360</span></h1>
                     <p style={{ color: 'var(--color-text-muted)', marginBottom: 0 }}>Campaign Management Platform</p>
@@ -114,19 +126,15 @@ const Login = () => {
 
                 {stage === 'tenant-role' && <div style={{ display: 'grid', gap: 'var(--space-3)' }}>
                     <h2 style={{ margin: '0 0 var(--space-2)', fontSize: '1.2rem' }}>Choose tenant role</h2>
-                    <button className="btn btn-primary" type="button" onClick={() => { setRole('agent'); setStage('credentials'); }} style={{ width: '100%', padding: 'var(--space-4)' }}><FaUserShield /> Agent</button>
-                    <button className="btn" type="button" onClick={() => { setRole('manager'); setStage('credentials'); }} style={{ width: '100%', padding: 'var(--space-4)', border: '1px solid var(--color-border)' }}><FaUserTie /> Manager</button>
+                    <button className="btn btn-primary" type="button" onClick={() => { setRole('agent'); setStage('agent-login'); }} style={{ width: '100%', padding: 'var(--space-4)' }}><FaUserShield /> Agent</button>
+                    <button className="btn" type="button" onClick={() => { setRole('manager'); setStage('manager-login'); }} style={{ width: '100%', padding: 'var(--space-4)', border: '1px solid var(--color-border)' }}><FaUserTie /> Manager</button>
                 </div>}
 
-                {stage === 'credentials' && <>
-                    <h2 style={{ margin: '0 0 var(--space-5)', fontSize: '1.2rem' }}>{role === 'admin' ? 'Admin sign in' : `${role === 'manager' ? 'Manager' : 'Agent'} sign in`}</h2>
-                    {role !== 'admin' && <div style={{ display: 'flex', justifyContent: 'center', gap: 'var(--space-4)', marginBottom: 'var(--space-4)', fontSize: '0.9rem' }}>
-                        <button type="button" onClick={() => { setRole('agent'); setIsLogin(true); }} style={{ border: 0, background: 'none', color: role === 'agent' ? 'var(--teal)' : 'var(--color-text-muted)', fontWeight: role === 'agent' ? 700 : 400, cursor: 'pointer' }}>Agent</button>
-                        <button type="button" onClick={() => { setRole('manager'); setIsLogin(true); }} style={{ border: 0, background: 'none', color: role === 'manager' ? 'var(--teal)' : 'var(--color-text-muted)', fontWeight: role === 'manager' ? 700 : 400, cursor: 'pointer' }}>Manager</button>
-                    </div>}
-                    {role !== 'admin' && <div style={{ display: 'flex', gap: 'var(--space-2)', marginBottom: 'var(--space-5)' }}>
-                        <button type="button" onClick={() => setIsLogin(true)} className={isLogin ? 'btn btn-primary' : 'btn'} style={{ flex: 1 }}>Sign in</button>
-                        <button type="button" onClick={() => setIsLogin(false)} className={!isLogin ? 'btn btn-primary' : 'btn'} style={{ flex: 1 }}>Create account</button>
+                {['admin-login', 'agent-login', 'manager-login', 'manager-signup'].includes(stage) && <>
+                    <h2 style={{ margin: '0 0 var(--space-5)', fontSize: '1.2rem' }}>{stage === 'admin-login' ? 'Admin sign in' : stage === 'agent-login' ? 'Agent sign in' : stage === 'manager-signup' ? 'Create manager account' : 'Manager sign in'}</h2>
+                    {(stage === 'manager-login' || stage === 'manager-signup') && <div style={{ display: 'flex', gap: 'var(--space-2)', marginBottom: 'var(--space-5)' }}>
+                        <button type="button" onClick={() => { setStage('manager-login'); setError(''); }} className={stage === 'manager-login' ? 'btn btn-primary' : 'btn'} style={{ flex: 1 }}>Sign in</button>
+                        <button type="button" onClick={() => { setStage('manager-signup'); setError(''); }} className={stage === 'manager-signup' ? 'btn btn-primary' : 'btn'} style={{ flex: 1 }}>Create account</button>
                     </div>}
                     {showForgotPassword ? <form onSubmit={handleForgotPassword}>
                         {resetSent ? <p>If the email exists, a reset link has been sent.</p> : <><label htmlFor="reset-email">Email address</label><input id="reset-email" className="input" type="email" required value={resetEmail} onChange={(event) => setResetEmail(event.target.value)} /><button className="btn btn-primary" type="submit" disabled={isSubmitting} style={{ width: '100%', marginTop: 'var(--space-4)' }}>{isSubmitting ? 'Sending…' : 'Send reset link'}</button></>}
@@ -134,7 +142,7 @@ const Login = () => {
                         {!isLogin && <div style={{ position: 'relative' }}><FaUser style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--color-text-muted)' }} /><input className="input" style={fieldStyle} type="text" autoComplete="name" placeholder="Full name" value={name} onChange={(event) => setName(event.target.value)} required /></div>}
                         <div style={{ position: 'relative' }}><FaEnvelope style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--color-text-muted)' }} /><input className="input" style={fieldStyle} type="email" autoComplete="username" placeholder="Email address" value={email} onChange={(event) => setEmail(event.target.value)} required /></div>
                         <div style={{ position: 'relative' }}><FaLock style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--color-text-muted)' }} /><input className="input" style={fieldStyle} type="password" autoComplete={isLogin ? 'current-password' : 'new-password'} placeholder="Password" value={password} onChange={(event) => setPassword(event.target.value)} required /></div>
-                        {isLogin && role !== 'admin' && <button type="button" onClick={() => { setResetEmail(email); setShowForgotPassword(true); }} style={{ background: 'none', border: 0, color: 'var(--teal)', cursor: 'pointer', justifySelf: 'end' }}>Forgot password?</button>}
+                        {isLogin && stage !== 'admin-login' && <button type="button" onClick={() => { setResetEmail(email); setShowForgotPassword(true); }} style={{ background: 'none', border: 0, color: 'var(--teal)', cursor: 'pointer', justifySelf: 'end' }}>Forgot password?</button>}
                         <button className="btn btn-primary" type="submit" disabled={isSubmitting} style={{ width: '100%', padding: 'var(--space-3)' }}>{isSubmitting ? 'Processing…' : isLogin ? 'Sign in' : 'Create account'}</button>
                     </form>}
                 </>}

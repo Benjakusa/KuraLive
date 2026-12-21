@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
-import { FaChartLine, FaBullhorn, FaPollH, FaVoteYea, FaChartBar, FaUsers, FaLayerGroup, FaCheck, FaLock, FaBars, FaTimes, FaRocket, FaStar, FaHandshake, FaClipboardList, FaEnvelope, FaPhone, FaGlobeAfrica, FaUserTie } from 'react-icons/fa';
+import { FaChartLine, FaBullhorn, FaPollH, FaVoteYea, FaChartBar, FaUsers, FaLayerGroup, FaCheck, FaLock, FaBars, FaTimes, FaRocket, FaStar, FaHandshake, FaClipboardList, FaEnvelope, FaPhone, FaGlobeAfrica, FaUserTie, FaWhatsapp } from 'react-icons/fa';
 import logolight from '../assets/logo1.png';
 import logodark from '../assets/logo3.png';
 import heroBg from '../assets/herospage.jpg';
+
+const salesWhatsApp = (message) => `https://wa.me/254751346620?text=${encodeURIComponent(message)}`;
 
 const LandingPage = () => {
     const [scrolled, setScrolled] = useState(false);
@@ -51,10 +53,10 @@ const LandingPage = () => {
             name: 'Free Trial', price: '$0', period: '/ 14 days', features: ['Up to 10 polling stations', '5 field agents', 'Basic campaign dashboard', 'Email support', 'Single election management'], cta: 'Start 14-Day Free Trial', popular: false, outline: true,
         },
         {
-            name: 'Professional', price: '$199', period: '/ year', features: ['Unlimited polling stations', 'Unlimited field agents', 'Bulk SMS integration', 'Advanced analytics & exports', 'Photo proof verification', 'Priority support', 'Custom branding'], cta: 'Get Started', popular: true, outline: false,
+            name: 'Professional', price: 'Ksh 15,999', period: '/ year', features: ['Unlimited polling stations', 'Unlimited field agents', 'Bulk SMS integration', 'Advanced analytics & exports', 'Photo proof verification', 'Priority support', 'Custom branding'], cta: 'Get Started', popular: true, outline: false,
         },
         {
-            name: 'Enterprise', price: '$499', period: '/ year', features: ['Everything in Professional', 'Multi-election management', 'Dedicated infrastructure', 'SLA guarantees', 'API access', 'White-label solution', 'On-premise deployment option', '24/7 dedicated support'], cta: 'Contact Sales', popular: false, outline: true,
+            name: 'Enterprise', price: 'Ksh 99,999', period: '/ year', features: ['Everything in Professional', 'Multi-election management', 'Dedicated infrastructure', 'SLA guarantees', 'API access', 'White-label solution', 'On-premise deployment option', '24/7 dedicated support'], cta: 'Contact Sales', popular: false, outline: true,
         },
     ];
 
@@ -106,7 +108,7 @@ const LandingPage = () => {
                         <button onClick={() => scrollTo('features')} className="nav-btn">Features</button>
                         <button onClick={() => scrollTo('how-it-works')} className="nav-btn">How It Works</button>
                         <button onClick={() => scrollTo('pricing')} className="nav-btn">Pricing</button>
-                        <Link to="/login" style={{ fontSize: '0.95rem', background: 'none', cursor: 'pointer', fontFamily: 'var(--font-sans)', color: 'var(--teal)', fontWeight: '600', padding: '6px 16px', border: '1.5px solid var(--teal)', borderRadius: 'var(--radius-md)', transition: 'all 0.2s', ...(scrolled || mobileMenuOpen || darkMode ? {} : { backgroundColor: 'var(--teal)', color: 'white' }) }}>Start Free Trial</Link>
+                        <a href={salesWhatsApp('Hi, I would like to get started with Uchaguzi360.')} target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.95rem', background: 'none', cursor: 'pointer', fontFamily: 'var(--font-sans)', color: 'var(--teal)', fontWeight: '600', padding: '6px 16px', border: '1.5px solid var(--teal)', borderRadius: 'var(--radius-md)', transition: 'all 0.2s', ...(scrolled || mobileMenuOpen || darkMode ? {} : { backgroundColor: 'var(--teal)', color: 'white' }) }}>Get Started</a>
                         <Link to="/admin-login" title="Admin Login" style={{ width: '36px', height: '36px', borderRadius: 'var(--radius-md)', backgroundColor: scrolled || mobileMenuOpen || darkMode ? 'var(--color-primary-light)' : 'rgba(255,255,255,0.1)', border: scrolled || mobileMenuOpen || darkMode ? 'none' : '1px solid rgba(255,255,255,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: scrolled || mobileMenuOpen || darkMode ? 'var(--teal)' : 'white', transition: 'all 0.2s' }}><FaLock /></Link>
                     </div>
 
@@ -127,7 +129,7 @@ const LandingPage = () => {
                         <button onClick={() => scrollTo('features')} style={{ ...navLinkStyle, textAlign: 'left', padding: '0.75rem 1rem', borderRadius: '0.5rem' }}>Features</button>
                         <button onClick={() => scrollTo('how-it-works')} style={{ ...navLinkStyle, textAlign: 'left', padding: '0.75rem 1rem', borderRadius: '0.5rem' }}>How It Works</button>
                         <button onClick={() => scrollTo('pricing')} style={{ ...navLinkStyle, textAlign: 'left', padding: '0.75rem 1rem', borderRadius: '0.5rem' }}>Pricing</button>
-                        <Link to="/login" style={{ ...navLinkStyle, color: 'var(--teal)', fontWeight: '600', padding: '0.75rem 1rem', borderRadius: '0.5rem', textAlign: 'center', border: '1px solid var(--teal)' }}>Start Free Trial</Link>
+                        <a href={salesWhatsApp('Hi, I would like to get started with Uchaguzi360.')} target="_blank" rel="noopener noreferrer" style={{ ...navLinkStyle, color: 'var(--teal)', fontWeight: '600', padding: '0.75rem 1rem', borderRadius: '0.5rem', textAlign: 'center', border: '1px solid var(--teal)' }}>Get Started</a>
                         <Link to="/admin-login" style={{ ...navLinkStyle, padding: '0.75rem 1rem', borderRadius: '0.5rem', textAlign: 'center' }}>Admin Login</Link>
                     </div>
                 )}
@@ -141,8 +143,8 @@ const LandingPage = () => {
                     <h1 style={{ fontSize: 'clamp(2rem, 6vw, 4rem)', fontWeight: '800', lineHeight: 1.1, letterSpacing: '-0.03em', marginBottom: '1.5rem', color: 'white', textShadow: '0 2px 4px rgba(0,0,0,0.3)' }}>Manage Winning Political Campaigns<br /><span style={{ color: '#e5de00' }}>from One Platform</span></h1>
                     <p style={{ fontSize: 'clamp(1rem, 2.5vw, 1.25rem)', color: 'rgba(255, 255, 255, 0.9)', lineHeight: 1.6, marginBottom: '2rem', maxWidth: '600px', margin: '0 auto 2rem', textShadow: '0 1px 2px rgba(0,0,0,0.3)' }}>Uchaguzi360 is a comprehensive political campaign management platform that helps you plan, execute, and monitor winning campaigns with tools for SMS broadcasting, polling, results management, and team coordination.</p>
                     <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-                        <Link to="/login" className="btn btn-primary" style={{ padding: '0.875rem 2rem', fontSize: '1.1rem' }}>Start 14-Day Free Trial</Link>
-                        <button onClick={() => scrollTo('features')} className="btn" style={{ padding: '0.875rem 2rem', fontSize: '1.1rem', backgroundColor: 'rgba(255, 255, 255, 0.1)', color: 'white', border: '1px solid rgba(255, 255, 255, 0.3)', backdropFilter: 'blur(4px)' }}>Book a Demo</button>
+                        <a href={salesWhatsApp('Hi, I would like to get started with Uchaguzi360.')} target="_blank" rel="noopener noreferrer" className="btn btn-primary" style={{ padding: '0.875rem 2rem', fontSize: '1.1rem' }}>Get Started</a>
+                        <a href={salesWhatsApp('Hi, I would like to book a demo of Uchaguzi360.')} target="_blank" rel="noopener noreferrer" className="btn" style={{ padding: '0.875rem 2rem', fontSize: '1.1rem', backgroundColor: 'rgba(255, 255, 255, 0.1)', color: 'white', border: '1px solid rgba(255, 255, 255, 0.3)', backdropFilter: 'blur(4px)' }}>Book a Demo</a>
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(100px, 1fr))', gap: '1.5rem', marginTop: '3rem', paddingTop: '2rem', borderTop: '1px solid rgba(255, 255, 255, 0.2)' }}>
                         <div><div style={{ fontSize: '2rem', fontWeight: 800, color: '#e5de00' }}>99.9%</div><div style={{ fontSize: '0.875rem', color: 'rgba(255, 255, 255, 0.7)' }}>Uptime</div></div>
@@ -160,7 +162,7 @@ const LandingPage = () => {
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem' }}>
                     {features.map((feature, i) => (
-                        <div key={i} className="card" style={{ padding: '1.5rem', transition: 'all 0.2s', boxShadow: '0 4px 20px rgba(229, 222, 0, 0.15)' }}>
+                        <div key={i} className="card" style={{ padding: '1.5rem', transition: 'all 0.2s', boxShadow: '0 4px 20px rgba(0, 230, 230, 0.08)' }}>
                             <div style={{ width: '48px', height: '48px', borderRadius: 'var(--radius-md)', backgroundColor: 'var(--teal-light)', color: darkMode ? '#e5de00' : 'var(--teal)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1rem' }}>{feature.icon}</div>
                             <h3 style={{ marginBottom: '0.75rem', fontSize: '1.125rem' }}>{feature.title}</h3>
                             <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
@@ -184,7 +186,7 @@ const LandingPage = () => {
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '2rem' }}>
                         {targetUsers.map((item, i) => (
-                            <div key={i} style={{ textAlign: 'center', padding: '1.5rem', boxShadow: '0 4px 20px rgba(229, 222, 0, 0.1)', borderRadius: 'var(--radius-md)' }}>
+                            <div key={i} style={{ textAlign: 'center', padding: '1.5rem', boxShadow: '0 4px 20px rgba(0, 230, 230, 0.06)', borderRadius: 'var(--radius-md)' }}>
                                 <div style={{ color: darkMode ? '#e5de00' : 'var(--teal)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem', fontSize: '2.5rem' }}>{item.icon}</div>
                                 <h3 style={{ marginBottom: '0.5rem', fontSize: '1.1rem' }}>{item.title}</h3>
                                 <p style={{ color: 'var(--color-text-muted)', lineHeight: 1.6, margin: 0 }}>{item.desc}</p>
@@ -202,7 +204,7 @@ const LandingPage = () => {
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem' }}>
                     {benefits.map((benefit, i) => (
-                        <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '1rem', borderRadius: 'var(--radius-md)', background: 'var(--color-surface)', border: '1px solid var(--color-border)', boxShadow: '0 2px 12px rgba(229, 222, 0, 0.1)' }}>
+                        <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '1rem', borderRadius: 'var(--radius-md)', background: 'var(--color-surface)', border: '1px solid var(--color-border)', boxShadow: '0 2px 12px rgba(0, 230, 230, 0.05)' }}>
                             <div style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: 'var(--teal-light)', color: darkMode ? '#e5de00' : 'var(--teal)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><FaCheck /></div>
                             <span style={{ fontSize: '0.95rem' }}>{benefit}</span>
                         </div>
@@ -239,7 +241,7 @@ const LandingPage = () => {
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem', maxWidth: '960px', margin: '0 auto' }}>
                     {pricingPlans.map((plan, i) => (
-                        <div key={i} className="card" style={{ padding: '2rem 1.5rem', position: 'relative', border: plan.popular ? '2px solid var(--teal)' : '1px solid var(--color-border)', boxShadow: plan.popular ? '0 8px 30px rgba(229, 222, 0, 0.3)' : '0 4px 20px rgba(229, 222, 0, 0.08)', ...(plan.popular ? { background: 'var(--color-surface-alt)' } : {}) }}>
+                        <div key={i} className="card" style={{ padding: '2rem 1.5rem', position: 'relative', border: plan.popular ? '2px solid var(--teal)' : '1px solid var(--color-border)', boxShadow: plan.popular ? 'var(--glow-card)' : 'var(--shadow-md)', ...(plan.popular ? { background: 'var(--color-surface-alt)' } : {}) }}>
                             {plan.popular && (
                                 <div style={{ position: 'absolute', top: '-12px', left: '50%', transform: 'translateX(-50%)', backgroundColor: '#e5de00', color: '#1a1a1a', padding: '4px 16px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Most Popular</div>
                             )}
@@ -250,7 +252,7 @@ const LandingPage = () => {
                                     <li key={j} style={{ padding: '0.5rem 0', borderBottom: '1px solid var(--color-border)', display: 'flex', alignItems: 'center', gap: '0.75rem', fontSize: '0.9rem' }}><FaCheck style={{ color: darkMode ? '#e5de00' : 'var(--teal)', flexShrink: 0 }} /> {feat}</li>
                                 ))}
                             </ul>
-                            <Link to="/login" className={plan.outline ? 'btn btn-outline' : 'btn btn-primary'} style={{ width: '100%', padding: '0.75rem', textAlign: 'center', display: 'block', fontSize: '0.9rem' }}>{plan.cta}</Link>
+                            {plan.name === 'Free Trial' ? <Link to="/login" className={plan.outline ? 'btn btn-outline' : 'btn btn-primary'} style={{ width: '100%', padding: '0.75rem', textAlign: 'center', display: 'block', fontSize: '0.9rem' }}>{plan.cta}</Link> : <a href={salesWhatsApp(`Hi, I would like to discuss the ${plan.name} plan for Uchaguzi360.`)} target="_blank" rel="noopener noreferrer" className={plan.outline ? 'btn btn-outline' : 'btn btn-primary'} style={{ width: '100%', padding: '0.75rem', textAlign: 'center', display: 'block', fontSize: '0.9rem' }}>{plan.cta}</a>}
                         </div>
                     ))}
                 </div>
@@ -261,7 +263,7 @@ const LandingPage = () => {
                 <div style={{ maxWidth: '600px', margin: '0 auto' }}>
                     <h2 style={{ fontSize: 'clamp(1.8rem, 4vw, 2.5rem)', fontWeight: 800, marginBottom: '1rem', color: 'var(--white)' }}>Ready to Transform Your Campaign?</h2>
                     <p style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: 'clamp(1rem, 2vw, 1.125rem)', marginBottom: '2rem' }}>Join political organizations across Africa using Uchaguzi360 to run winning campaigns with confidence.</p>
-                    <Link to="/login" className="btn" style={{ padding: '0.875rem 2rem', fontSize: '1.1rem', backgroundColor: 'var(--white)', color: 'var(--teal)', fontWeight: 700, boxShadow: 'var(--shadow-lg)' }}>Start Your Free Trial</Link>
+                    <a href={salesWhatsApp('Hi, I would like to get started with Uchaguzi360.')} target="_blank" rel="noopener noreferrer" className="btn" style={{ padding: '0.875rem 2rem', fontSize: '1.1rem', backgroundColor: 'var(--color-bg)', color: 'var(--teal)', fontWeight: 700, boxShadow: 'var(--shadow-lg)' }}>Get Started</a>
                 </div>
             </section>
 
@@ -270,9 +272,13 @@ const LandingPage = () => {
                 <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                         <img src={logolight} alt="Uchaguzi360" style={{ height: '28px', width: 'auto' }} />
-                        <span style={{ fontSize: '0.875rem', color: 'var(--color-text-muted)' }}>Powered by <a href="https://wa.me/254722839617" target="_blank" rel="noopener noreferrer" style={{ color: '#e5de00', textDecoration: 'none', fontWeight: 600 }}>Opendesk</a></span>
+                        <span style={{ fontSize: '0.875rem', color: 'var(--color-text-muted)' }}>A product by <strong style={{ color: 'var(--color-text-main)' }}>Lakenode Technologies</strong></span>
                     </div>
-                    <div style={{ color: 'var(--color-text-muted)', fontSize: '0.875rem' }}>&copy; 2026 Uchaguzi360. All Rights Reserved.</div>
+                    <nav aria-label="Legal" style={{ display: 'flex', gap: '1rem', color: 'var(--color-text-muted)', fontSize: '0.875rem' }}>
+                        <Link to="/privacy-policy">Privacy</Link>
+                        <Link to="/terms-of-service">Terms of Service</Link>
+                    </nav>
+                    <div style={{ width: '100%', color: 'var(--color-text-muted)', fontSize: '0.875rem' }}>&copy; 2026 Uchaguzi360. All Rights Reserved.</div>
                 </div>
             </footer>
 

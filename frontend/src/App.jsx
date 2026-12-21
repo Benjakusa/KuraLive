@@ -9,6 +9,7 @@ import LandingPage from './pages/LandingPage';
 import Login from './pages/Login';
 import ForcePasswordReset from './pages/ForcePasswordReset';
 import VotingPage from "./pages/public/VotingPage";
+import WhatsAppWidget from './components/WhatsAppWidget';
 
 // Lazy load all heavy dashboard layouts and pages
 const AdminLayout = lazy(() => import('./layouts/AdminLayout'));
@@ -28,6 +29,8 @@ const ManagerBilling = lazy(() => import('./pages/manager/ManagerBilling'));
 const AgentLayout = lazy(() => import('./layouts/AgentLayout'));
 const AgentDashboard = lazy(() => import('./pages/AgentDashboard'));
 const NotFound = lazy(() => import('./pages/NotFound'));
+const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
+const TermsOfService = lazy(() => import('./pages/TermsOfService'));
 
 // New Manager Pages
 const SMSBroadcast = lazy(() => import('./pages/manager/SMSBroadcast'));
@@ -87,6 +90,8 @@ function App() {
                 <Route path="/login" element={<Login />} />
                 <Route path="/admin-login" element={<Navigate to="/login" replace />} />
                 <Route path="/app" element={<RootRedirect />} />
+                <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+                <Route path="/terms-of-service" element={<TermsOfService />} />
 
                 {/* Admin Routes */}
                 <Route
@@ -148,6 +153,7 @@ function App() {
                 {/* Catch all */}
                 <Route path="*" element={<NotFound />} />
               </Routes>
+              <WhatsAppWidget />
             </Suspense>
           </Router>
         </DataProvider>
