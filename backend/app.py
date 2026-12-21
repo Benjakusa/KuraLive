@@ -117,6 +117,8 @@ CORS(
     app,
     supports_credentials=True,
     origins=_allowed_origins,
+    methods=["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization", "X-CSRF-Token"],
 )
 
 # ---------------------------------------------------------------------------
@@ -128,6 +130,11 @@ _app_initialized = False
 @app.before_request
 def initialize():
     global _app_initialized
+    # CORS preflight requests must be answered without depending on the
+    # database being reachable. Browsers send OPTIONS before authenticated
+    # cross-origin requests, including the login request.
+    if request.method == "OPTIONS":
+        return None
     if not _app_initialized:
         init_pool()
         Config.validate()

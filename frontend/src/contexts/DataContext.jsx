@@ -34,10 +34,11 @@ export const DataProvider = ({ children }) => {
     })();
 
     // ── Queries ──────────────────────────────────────────────────────────────
-    const electionQuery = useElection(managerId);
-    const stationsQuery = useStations({ managerId });
-    const agentsQuery = useAgents({ managerId });
-    const resultsQuery = useResults({ managerId });
+    const queryOptions = { managerId, enabled: Boolean(currentUser) };
+    const electionQuery = useElection(managerId, queryOptions.enabled);
+    const stationsQuery = useStations(queryOptions);
+    const agentsQuery = useAgents(queryOptions);
+    const resultsQuery = useResults(queryOptions);
 
     // ── Mutations ─────────────────────────────────────────────────────────────
     const saveElectionMut = useSaveElection(managerId);

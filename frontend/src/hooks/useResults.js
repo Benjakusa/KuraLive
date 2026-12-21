@@ -5,7 +5,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api';
 
-export function useResults({ managerId, page = 1, pageSize = 50 } = {}) {
+export function useResults({ managerId, page = 1, pageSize = 50, enabled = true } = {}) {
     const offset = (page - 1) * pageSize;
     return useQuery({
         queryKey: ['results', managerId, page, pageSize],
@@ -16,6 +16,7 @@ export function useResults({ managerId, page = 1, pageSize = 50 } = {}) {
         }),
         staleTime: 30 * 1000,         // 30s — live data needs to be fresh
         refetchInterval: 60 * 1000,   // background refetch every 60s automatically
+        enabled,
         keepPreviousData: true,
     });
 }
