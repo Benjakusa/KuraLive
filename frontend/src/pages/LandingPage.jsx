@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
-import { FaChartLine, FaBullhorn, FaPollH, FaVoteYea, FaChartBar, FaUsers, FaLayerGroup, FaCheck, FaLock, FaSun, FaMoon, FaBars, FaTimes, FaRocket, FaStar, FaHandshake, FaClipboardList, FaEnvelope, FaPhone, FaGlobeAfrica, FaUserTie } from 'react-icons/fa';
+import { FaChartLine, FaBullhorn, FaPollH, FaVoteYea, FaChartBar, FaUsers, FaLayerGroup, FaCheck, FaLock, FaBars, FaTimes, FaRocket, FaStar, FaHandshake, FaClipboardList, FaEnvelope, FaPhone, FaGlobeAfrica, FaUserTie } from 'react-icons/fa';
 import logolight from '../assets/logo1.png';
 import logodark from '../assets/logo3.png';
 import heroBg from '../assets/herospage.jpg';
@@ -9,7 +9,7 @@ import heroBg from '../assets/herospage.jpg';
 const LandingPage = () => {
     const [scrolled, setScrolled] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-    const { darkMode, toggleTheme } = useTheme();
+    const { darkMode } = useTheme();
 
     useEffect(() => {
         const handleScroll = () => setScrolled(window.scrollY > 20);
@@ -108,7 +108,6 @@ const LandingPage = () => {
                         <button onClick={() => scrollTo('pricing')} className="nav-btn">Pricing</button>
                         <Link to="/login" style={{ fontSize: '0.95rem', background: 'none', cursor: 'pointer', fontFamily: 'var(--font-sans)', color: 'var(--teal)', fontWeight: '600', padding: '6px 16px', border: '1.5px solid var(--teal)', borderRadius: 'var(--radius-md)', transition: 'all 0.2s', ...(scrolled || mobileMenuOpen || darkMode ? {} : { backgroundColor: 'var(--teal)', color: 'white' }) }}>Start Free Trial</Link>
                         <Link to="/admin-login" title="Admin Login" style={{ width: '36px', height: '36px', borderRadius: 'var(--radius-md)', backgroundColor: scrolled || mobileMenuOpen || darkMode ? 'var(--color-primary-light)' : 'rgba(255,255,255,0.1)', border: scrolled || mobileMenuOpen || darkMode ? 'none' : '1px solid rgba(255,255,255,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: scrolled || mobileMenuOpen || darkMode ? 'var(--teal)' : 'white', transition: 'all 0.2s' }}><FaLock /></Link>
-                        <button onClick={toggleTheme} title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'} style={{ width: '36px', height: '36px', borderRadius: 'var(--radius-md)', backgroundColor: scrolled || mobileMenuOpen || darkMode ? 'var(--color-primary-light)' : 'rgba(255,255,255,0.1)', border: scrolled || mobileMenuOpen || darkMode ? 'none' : '1px solid rgba(255,255,255,0.3)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: scrolled || mobileMenuOpen || darkMode ? 'var(--teal)' : 'white', transition: 'all 0.2s' }}>{darkMode ? <FaSun /> : <FaMoon />}</button>
                     </div>
 
                     {/* Mobile Hamburger */}
@@ -130,7 +129,6 @@ const LandingPage = () => {
                         <button onClick={() => scrollTo('pricing')} style={{ ...navLinkStyle, textAlign: 'left', padding: '0.75rem 1rem', borderRadius: '0.5rem' }}>Pricing</button>
                         <Link to="/login" style={{ ...navLinkStyle, color: 'var(--teal)', fontWeight: '600', padding: '0.75rem 1rem', borderRadius: '0.5rem', textAlign: 'center', border: '1px solid var(--teal)' }}>Start Free Trial</Link>
                         <Link to="/admin-login" style={{ ...navLinkStyle, padding: '0.75rem 1rem', borderRadius: '0.5rem', textAlign: 'center' }}>Admin Login</Link>
-                        <button onClick={toggleTheme} style={{ ...navLinkStyle, padding: '0.75rem 1rem', borderRadius: '0.5rem', textAlign: 'left' }}>{darkMode ? '☀️ Light Mode' : '🌙 Dark Mode'}</button>
                     </div>
                 )}
             </nav>

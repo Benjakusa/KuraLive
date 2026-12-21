@@ -7,7 +7,6 @@ import { DataProvider } from './contexts/DataContext';
 // Eager load only critical entry points
 import LandingPage from './pages/LandingPage';
 import Login from './pages/Login';
-import AdminLogin from './pages/AdminLogin';
 import ForcePasswordReset from './pages/ForcePasswordReset';
 import VotingPage from "./pages/public/VotingPage";
 
@@ -47,7 +46,7 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
   }
 
   if (allowedRoles && !allowedRoles.includes(userRole)) {
-    return <Navigate to={userRole === 'manager' ? '/manager' : userRole === 'admin' ? '/admin' : '/agent'} replace />;
+    return <Navigate to={userRole === 'manager' ? '/manager' : ['admin', 'superadmin'].includes(userRole) ? '/admin' : '/agent'} replace />;
   }
 
   return children;
@@ -59,7 +58,7 @@ const AdminProtectedRoute = ({ children }) => {
 
   if (loading) return <div style={{ display: 'flex', justifyContent: 'center', marginTop: '2rem' }}>Loading...</div>;
 
-  if (!currentUser || userRole !== 'admin') {
+  if (!currentUser || !['admin', 'superadmin'].includes(userRole)) {
     return <Navigate to="/admin-login" replace />;
   }
 
@@ -72,7 +71,7 @@ const RootRedirect = () => {
   if (loading) return null;
 
   if (!currentUser) return <Navigate to="/login" replace />;
-  if (userRole === 'admin') return <Navigate to="/admin" replace />;
+  if (['admin', 'superadmin'].includes(userRole)) return <Navigate to="/admin" replace />;
   return <Navigate to={userRole === 'manager' ? '/manager' : '/agent'} replace />;
 };
 
@@ -86,7 +85,7 @@ function App() {
               <Routes>
                 <Route path="/" element={<LandingPage />} />
                 <Route path="/login" element={<Login />} />
-                <Route path="/admin-login" element={<AdminLogin />} />
+                <Route path="/admin-login" element={<Navigate to="/login" replace />} />
                 <Route path="/app" element={<RootRedirect />} />
 
                 {/* Admin Routes */}

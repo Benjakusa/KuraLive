@@ -60,7 +60,7 @@ class UploadController
         $parts = explode('/', $normalized);
         $ownerId = $parts[0];
         $user = $request->attributes->get('current_user');
-        if (str_contains($normalized, '..') || $ownerId !== (string) $user['id'] && ! in_array($user['role'], ['manager', 'admin'], true)) {
+        if (str_contains($normalized, '..') || $ownerId !== (string) $user['id'] && ! in_array($user['role'], ['manager', 'admin', 'superadmin'], true)) {
             return response()->json(['error' => 'Forbidden'], 403);
         }
         $diskName = $this->uploadDisk();

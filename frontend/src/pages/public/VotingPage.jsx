@@ -145,7 +145,7 @@ function VotingPage() {
                             </div>
 
                             {voterStatus === 'unregistered' && (
-                                <div style={{ padding: '1rem', background: '#fee2e2', color: '#b91c1c', borderRadius: 8, marginTop: '1rem', fontSize: '0.9rem' }}>
+                                <div style={{ padding: '1rem', background: 'rgba(255, 68, 68, 0.12)', color: '#ff8a8a', borderRadius: 8, marginTop: '1rem', fontSize: '0.9rem' }}>
                                     <FaLock style={{ marginRight: '0.5rem' }} /> This poll is currently restricted to registered voters only. You cannot proceed further.
                                 </div>
                             )}
@@ -225,7 +225,7 @@ function VotingPage() {
                                     </div>
                                 </div>
 
-                                {error && <div style={{ padding: '1rem', background: '#fee2e2', color: '#b91c1c', borderRadius: 10, textAlign: 'center', fontWeight: 500 }}>{error}</div>}
+                                {error && <div style={{ padding: '1rem', background: 'rgba(255, 68, 68, 0.12)', color: '#ff8a8a', borderRadius: 10, textAlign: 'center', fontWeight: 500 }}>{error}</div>}
 
                                 <button type="submit" disabled={submitting} className="btn btn-primary" style={{ padding: '1rem', fontSize: '1.1rem', borderRadius: 10, marginTop: '0.5rem' }}>
                                     {submitting ? <><FaSpinner className="spin" /> Submitting…</> : 'Submit Vote'}

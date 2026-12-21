@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
-import { FaShieldAlt, FaUsers, FaChartLine, FaSignOutAlt, FaDatabase, FaCog, FaSun, FaMoon, FaBars, FaTimes, FaFileInvoiceDollar } from 'react-icons/fa';
+import { FaShieldAlt, FaUsers, FaChartLine, FaSignOutAlt, FaDatabase, FaCog, FaBars, FaTimes, FaFileInvoiceDollar } from 'react-icons/fa';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import logolight from '../assets/logo1.png';
@@ -8,7 +8,7 @@ import logodark from '../assets/logo3.png';
 
 const AdminLayout = () => {
     const { logout } = useAuth();
-    const { darkMode, toggleTheme } = useTheme();
+    const { darkMode } = useTheme();
     const location = useLocation();
     const navigate = useNavigate();
     const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -129,17 +129,6 @@ const AdminLayout = () => {
                 </nav>
 
                 <div style={{ padding: '1rem 0.75rem', borderTop: `1px solid ${darkMode ? 'rgba(0,230,230,0.1)' : '#e2e8f0'}`, display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                    <button onClick={toggleTheme} style={{
-                        display: 'flex', alignItems: 'center', gap: '0.75rem',
-                        width: '100%', padding: '0.7rem 1rem', borderRadius: '0.625rem',
-                        background: darkMode ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.04)',
-                        border: `1px solid ${darkMode ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)'}`,
-                        color: darkMode ? 'rgba(255,255,255,0.6)' : '#4a5568',
-                        cursor: 'pointer', fontSize: '0.875rem', fontFamily: 'inherit', transition: 'all 0.2s',
-                    }}>
-                        {darkMode ? <FaSun style={{ color: '#e5de00' }} /> : <FaMoon />}
-                        {darkMode ? 'Light Mode' : 'Dark Mode'}
-                    </button>
                     <button onClick={handleLogout} style={{
                         display: 'flex', alignItems: 'center', gap: '0.75rem',
                         width: '100%', padding: '0.7rem 1rem', borderRadius: '0.625rem',

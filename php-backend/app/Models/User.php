@@ -9,7 +9,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 #[Fillable(['email', 'password_hash', 'name', 'role', 'status', 'station_id', 'permissions', 'submission_status', 'manager_id', 'force_password_reset'])]
-#[Hidden(['password_hash', 'admin_secret'])]
+#[Hidden(['password_hash', 'admin_secret', 'totp_secret', 'mfa_last_used_step'])]
 class User extends Authenticatable
 {
     use Notifiable;

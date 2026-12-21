@@ -7,6 +7,8 @@ use App\Services\SessionCache;
 use App\Support\WerkzeugHash;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\Cookie;
 
@@ -80,7 +82,7 @@ class AuthController
 
         $email = strtolower(trim((string) ($data['email'] ?? '')));
         $password = (string) ($data['password'] ?? '');
-        $adminSecret = (string) ($data['admin_secret'] ?? '');
+        $expectedRole = (string) ($data['expected_role'] ?? '');
         if ($email === '' || $password === '') {
             return response()->json(['error' => 'Email and password required'], 400);
         }
@@ -90,7 +92,8 @@ class AuthController
             ->first([
                 ...self::SAFE_FIELDS,
                 'password_hash',
-                'admin_secret',
+                'totp_secret',
+                'totp_enabled',
             ]) ?? []);
         if ($user === [] || ! $this->verifyPassword($password, (string) $user['password_hash'])) {
             return response()->json(['error' => 'Invalid email or password'], 401);
@@ -98,11 +101,26 @@ class AuthController
         if (($user['status'] ?? null) !== 'Active') {
             return response()->json(['error' => 'Account suspended. Contact your administrator.'], 403);
         }
-        if (($user['role'] ?? null) === 'admin') {
-            $storedSecret = (string) ($user['admin_secret'] ?? '');
-            if ($storedSecret === '' || ! hash_equals($storedSecret, $adminSecret)) {
-                return response()->json(['error' => 'Invalid admin credentials'], 403);
-            }
+        if (($expectedRole === 'admin' && ! in_array($user['role'] ?? null, ['admin', 'superadmin'], true))
+            || (in_array($expectedRole, ['agent', 'manager'], true) && ($user['role'] ?? null) !== $expectedRole)) {
+            return response()->json(['error' => 'Invalid email or password'], 401);
+        }
+        if (in_array($user['role'] ?? null, ['admin', 'superadmin'], true)) {
+            $challenge = $this->token();
+            $secret = empty($user['totp_secret']) ? $this->base32Encode(random_bytes(20)) : null;
+            Cache::put('admin-mfa:'.hash('sha256', $challenge), [
+                'user_id' => (string) $user['id'],
+                'secret' => $secret,
+            ], now()->addMinutes(5));
+
+            return response()->json([
+                'mfa_required' => true,
+                'challenge' => $challenge,
+                'enrollment' => $secret === null ? null : [
+                    'secret' => $secret,
+                    'otpauth_url' => 'otpauth://totp/'.rawurlencode('KuraLive:'.$email).'?secret='.$secret.'&issuer=KuraLive&algorithm=SHA1&digits=6&period=30',
+                ],
+            ]);
         }
 
         $oldTokens = DB::table('user_sessions')->where('user_id', $user['id'])->pluck('token');
@@ -123,9 +141,125 @@ class AuthController
             $this->forgetSessionCache((string) $oldToken);
         }
 
-        unset($user['password_hash'], $user['admin_secret']);
+        unset($user['password_hash'], $user['totp_secret'], $user['totp_enabled']);
 
         return $this->sessionResponse(['user' => $user, 'token' => $token], $token);
+    }
+
+    public function verifyAdminMfa(Request $request): JsonResponse
+    {
+        $data = $request->json()->all();
+        $challenge = (string) ($data['challenge'] ?? '');
+        $code = (string) ($data['code'] ?? '');
+        if ($challenge === '' || preg_match('/^\d{6}$/', $code) !== 1) {
+            return response()->json(['error' => 'Enter the 6 digit authenticator code'], 400);
+        }
+
+        $cacheKey = 'admin-mfa:'.hash('sha256', $challenge);
+        $challengeData = Cache::get($cacheKey);
+        if (! is_array($challengeData)) {
+            return response()->json(['error' => 'Admin login challenge expired. Sign in again.'], 401);
+        }
+        $user = (array) DB::table('users')->where('id', $challengeData['user_id'] ?? '')->first([
+            ...self::SAFE_FIELDS, 'totp_secret', 'totp_enabled', 'mfa_last_used_step',
+        ]);
+        if ($user === [] || ($user['status'] ?? null) !== 'Active' || ! in_array($user['role'] ?? null, ['admin', 'superadmin'], true)) {
+            return response()->json(['error' => 'Invalid admin login challenge'], 401);
+        }
+
+        $enrolling = ! (bool) ($user['totp_enabled'] ?? false);
+        $secret = $enrolling ? (string) ($challengeData['secret'] ?? '') : Crypt::decryptString((string) $user['totp_secret']);
+        $step = $this->matchingTotpStep($secret, $code);
+        if ($step === null || $step <= (int) ($user['mfa_last_used_step'] ?? -1)) {
+            return response()->json(['error' => 'Invalid or already used authenticator code'], 403);
+        }
+
+        Cache::forget($cacheKey);
+
+        if ($enrolling) {
+            $updated = DB::table('users')->where('id', $user['id'])->where('totp_enabled', false)->update([
+                'totp_secret' => Crypt::encryptString($secret),
+                'totp_enabled' => true,
+                'mfa_last_used_step' => $step,
+            ]);
+            if ($updated !== 1) {
+                return response()->json(['error' => 'Admin MFA enrollment changed. Sign in again.'], 403);
+            }
+        } else {
+            $updated = DB::table('users')->where('id', $user['id'])
+                ->where('mfa_last_used_step', '<', $step)->update(['mfa_last_used_step' => $step]);
+            if ($updated !== 1) {
+                return response()->json(['error' => 'Authenticator code has already been used'], 403);
+            }
+        }
+
+        unset($user['totp_secret'], $user['totp_enabled'], $user['mfa_last_used_step']);
+        $token = $this->token();
+        DB::transaction(function () use ($user, $token): void {
+            DB::table('user_sessions')->where('user_id', $user['id'])->delete();
+            DB::table('user_sessions')->insert([
+                'token' => $token,
+                'user_id' => $user['id'],
+                'expires_at' => now()->addHours(12),
+            ]);
+        });
+
+        return $this->sessionResponse(['user' => $user, 'token' => $token], $token);
+    }
+
+    private function matchingTotpStep(string $secret, string $code): ?int
+    {
+        $key = $this->base32Decode($secret);
+        $currentStep = (int) floor(time() / 30);
+        for ($step = $currentStep - 1; $step <= $currentStep + 1; $step++) {
+            $counter = pack('N2', ($step >> 32) & 0xFFFFFFFF, $step & 0xFFFFFFFF);
+            $hash = hash_hmac('sha1', $counter, $key, true);
+            $offset = ord($hash[19]) & 0x0F;
+            $number = unpack('N', substr($hash, $offset, 4))[1] & 0x7FFFFFFF;
+            if (hash_equals(str_pad((string) ($number % 1_000_000), 6, '0', STR_PAD_LEFT), $code)) {
+                return $step;
+            }
+        }
+
+        return null;
+    }
+
+    private function base32Encode(string $input): string
+    {
+        $alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+        $bits = '';
+        foreach (str_split($input) as $byte) {
+            $bits .= str_pad(decbin(ord($byte)), 8, '0', STR_PAD_LEFT);
+        }
+        $encoded = '';
+        foreach (str_split($bits, 5) as $chunk) {
+            if (strlen($chunk) === 5) {
+                $encoded .= $alphabet[bindec($chunk)];
+            }
+        }
+
+        return $encoded;
+    }
+
+    private function base32Decode(string $input): string
+    {
+        $alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+        $bits = '';
+        foreach (str_split(strtoupper(rtrim($input, '='))) as $character) {
+            $position = strpos($alphabet, $character);
+            if ($position === false) {
+                return '';
+            }
+            $bits .= str_pad(decbin($position), 5, '0', STR_PAD_LEFT);
+        }
+        $decoded = '';
+        foreach (str_split($bits, 8) as $chunk) {
+            if (strlen($chunk) === 8) {
+                $decoded .= chr(bindec($chunk));
+            }
+        }
+
+        return $decoded;
     }
 
     public function me(Request $request): JsonResponse

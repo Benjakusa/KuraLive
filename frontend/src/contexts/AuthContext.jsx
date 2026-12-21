@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useRef } from 'react';
 import api from '../lib/api';
 
 const AuthContext = createContext();
@@ -9,11 +9,14 @@ export const AuthProvider = ({ children }) => {
     const [currentUser, setCurrentUser] = useState(null);
     const [userRole, setUserRole] = useState(null);
     const [loading, setLoading] = useState(true);
+    const authRevision = useRef(0);
 
     const checkAuthStatus = async () => {
+        const revision = authRevision.current;
         try {
             const data = await api.getMe();
             const user = data.user;
+            if (revision !== authRevision.current) return;
             setCurrentUser({
                 uid: user.id,
                 email: user.email,
@@ -29,10 +32,11 @@ export const AuthProvider = ({ children }) => {
             });
             setUserRole(user.role);
         } catch (error) {
+            if (revision !== authRevision.current) return;
             setCurrentUser(null);
             setUserRole(null);
         }
-        setLoading(false);
+        if (revision === authRevision.current) setLoading(false);
     };
 
     useEffect(() => {
@@ -60,8 +64,32 @@ export const AuthProvider = ({ children }) => {
         return userObj;
     };
 
-    const login = async (email, password) => {
-        const data = await api.login(email, password);
+    const login = async (email, password, expectedRole) => {
+        authRevision.current += 1;
+        const data = await api.login(email, password, expectedRole);
+        if (data.mfa_required) return data;
+        const user = data.user;
+        const userObj = {
+            uid: user.id,
+            email: user.email,
+            name: user.name,
+            role: user.role,
+            status: user.status,
+            station_id: user.station_id,
+            permissions: user.permissions,
+            submission_status: user.submission_status,
+            manager_id: user.manager_id,
+            force_password_reset: user.force_password_reset,
+            createdAt: user.created_at,
+        };
+        setCurrentUser(userObj);
+        setUserRole(user.role);
+        return userObj;
+    };
+
+    const completeAdminMfa = async (challenge, code) => {
+        authRevision.current += 1;
+        const data = await api.verifyAdminMfa(challenge, code);
         const user = data.user;
         const userObj = {
             uid: user.id,
@@ -90,6 +118,7 @@ export const AuthProvider = ({ children }) => {
     };
 
     const logout = async () => {
+        authRevision.current += 1;
         try { await api.logout(); } catch (e) {}
         setCurrentUser(null);
         setUserRole(null);
@@ -100,6 +129,7 @@ export const AuthProvider = ({ children }) => {
         userRole,
         signup,
         login,
+        completeAdminMfa,
         googleLogin,
         facebookLogin,
         logout,

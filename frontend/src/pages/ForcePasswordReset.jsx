@@ -48,7 +48,7 @@ const ForcePasswordReset = () => {
             setTimeout(() => {
                 const role = currentUser?.role;
                 if (role === 'manager') navigate('/manager');
-                else if (role === 'admin') navigate('/admin');
+                else if (role === 'admin' || role === 'superadmin') navigate('/admin');
                 else navigate('/agent');
             }, 1500);
         } catch (err) {

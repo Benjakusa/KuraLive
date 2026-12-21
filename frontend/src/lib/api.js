@@ -35,8 +35,11 @@ async function request(endpoint, options = {}) {
 }
 
 export const api = {
-    login: (email, password, adminSecret) =>
-        request('/auth/login', { method: 'POST', body: { email, password, admin_secret: adminSecret } }),
+    login: (email, password, expectedRole) =>
+        request('/auth/login', { method: 'POST', body: { email, password, expected_role: expectedRole } }),
+
+    verifyAdminMfa: (challenge, code) =>
+        request('/auth/admin-mfa/verify', { method: 'POST', body: { challenge, code } }),
 
     signup: (email, password, role, name) =>
         request('/auth/signup', { method: 'POST', body: { email, password, role, name } }),

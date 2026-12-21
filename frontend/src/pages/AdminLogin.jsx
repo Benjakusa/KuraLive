@@ -1,12 +1,11 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { FaShieldAlt, FaKey, FaLock, FaEnvelope, FaEye, FaEyeSlash, FaSun, FaMoon, FaHome } from 'react-icons/fa';
+import { FaShieldAlt, FaKey, FaLock, FaEnvelope, FaEye, FaEyeSlash, FaHome } from 'react-icons/fa';
 import { useTheme } from '../contexts/ThemeContext';
-import api from '../lib/api';
+import { useAuth } from '../contexts/AuthContext';
 
 const AdminLogin = () => {
-    const navigate = useNavigate();
-    const { darkMode, toggleTheme } = useTheme();
+    const { darkMode } = useTheme();
+    const { login } = useAuth();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [secretKey, setSecretKey] = useState('');
@@ -26,16 +25,13 @@ const AdminLogin = () => {
         }
 
         try {
-            const data = await api.login(email, password, secretKey);
+            const profile = await login(email, password, secretKey);
 
-            const meData = await api.getMe();
-            const profile = meData.user;
-
-            if (profile.role !== 'admin') {
+            if (!['admin', 'superadmin'].includes(profile.role)) {
                 throw new Error('Access denied. Admin credentials required.');
             }
 
-            navigate('/admin');
+            window.location.replace('/admin');
         } catch (err) {
             setError(err.message || 'Authentication failed');
         } finally {
@@ -153,9 +149,6 @@ const AdminLogin = () => {
                         onMouseEnter={(e) => e.target.style.color = 'var(--turquoise-bright)'}
                         onMouseLeave={(e) => e.target.style.color = darkMode ? 'rgba(179, 255, 255, 0.4)' : 'var(--color-text-muted)'}
                     ><FaHome /> Return to Homepage</a>
-                    <button onClick={toggleTheme} style={{ background: 'none', border: darkMode ? '1px solid rgba(0, 230, 230, 0.2)' : '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', padding: '8px 12px', color: darkMode ? 'rgba(179, 255, 255, 0.4)' : 'var(--color-text-muted)', cursor: 'pointer' }}>
-                        {darkMode ? <FaSun style={{ color: 'var(--turquoise-bright)' }} /> : <FaMoon />}
-                    </button>
                 </div>
 
                 <div style={{ textAlign: 'center', marginTop: 'var(--space-4)' }}>

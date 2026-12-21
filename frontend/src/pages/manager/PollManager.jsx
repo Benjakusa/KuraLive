@@ -155,7 +155,7 @@ function PollManager() {
                 <div style={{ position: 'fixed', inset: 0, background: 'var(--overlay-bg)', zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }} onClick={() => setQrPoll(null)}>
                     <div onClick={e => e.stopPropagation()} style={{ background: 'var(--color-surface)', borderRadius: 16, padding: '2rem', textAlign: 'center', maxWidth: 400 }}>
                         <h3 style={{ margin: '0 0 1.5rem' }}>Scan to Vote</h3>
-                        <div style={{ background: '#fff', padding: '1rem', borderRadius: 8, display: 'inline-block', marginBottom: '1rem' }}>
+                        <div style={{ background: 'var(--color-surface)', padding: '1rem', borderRadius: 8, display: 'inline-block', marginBottom: '1rem' }}>
                             <QRCode value={`${window.location.origin}/vote/${qrPoll.share_token}`} size={200} />
                         </div>
                         <p style={{ margin: '0 0 1rem', fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>{qrPoll.title}</p>
@@ -206,7 +206,7 @@ function PollManager() {
 
                         <button onClick={addQuestion} className="btn btn-outline" style={{ width: '100%', marginTop: '1rem', borderStyle: 'dashed' }}><FaPlus /> Add Question</button>
 
-                        {pollError && <div style={{ padding: '0.75rem', background: '#fee2e2', color: '#b91c1c', borderRadius: 8, marginTop: '1.5rem', fontSize: '0.875rem' }}>{pollError}</div>}
+                        {pollError && <div style={{ padding: '0.75rem', background: 'rgba(255, 68, 68, 0.12)', color: '#ff8a8a', borderRadius: 8, marginTop: '1.5rem', fontSize: '0.875rem' }}>{pollError}</div>}
 
                         <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.5rem', justifyContent: 'flex-end', borderTop: '1px solid var(--color-border)', paddingTop: '1.5rem' }}>
                             <button onClick={() => setShowModal(false)} className="btn btn-outline">Cancel</button>

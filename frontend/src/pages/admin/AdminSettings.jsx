@@ -1,23 +1,15 @@
 import { useState } from 'react';
-import { FaCog, FaMoon, FaSun, FaBell, FaShieldAlt, FaPalette, FaEye, FaKey, FaDownload, FaExclamationTriangle } from 'react-icons/fa';
+import { FaCog, FaBell, FaShieldAlt, FaPalette, FaEye, FaKey, FaDownload, FaExclamationTriangle } from 'react-icons/fa';
 import { useAuth } from '../../contexts/AuthContext';
-import { useTheme } from '../../contexts/ThemeContext';
 
 const AdminSettings = () => {
     const { currentUser } = useAuth();
-    const { darkMode, toggleTheme } = useTheme();
     const [notifications, setNotifications] = useState(true);
     const [autoRefresh, setAutoRefresh] = useState(false);
     const [refreshInterval, setRefreshInterval] = useState('30');
     const [showApiKey, setShowApiKey] = useState(false);
     const [confirmDialog, setConfirmDialog] = useState(null);
     const [saveStatus, setSaveStatus] = useState('');
-
-    const applyTheme = (newTheme) => {
-        if ((newTheme === 'dark') !== darkMode) {
-            toggleTheme();
-        }
-    };
 
     const handleSaveSettings = () => {
         setSaveStatus('saving');
@@ -45,7 +37,6 @@ const AdminSettings = () => {
             title: 'Reset Settings',
             message: 'This will reset all admin settings to their defaults. This cannot be undone.',
             action: () => {
-                if (darkMode) toggleTheme();
                 setNotifications(true);
                 setAutoRefresh(false);
                 setRefreshInterval('30');
@@ -91,14 +82,7 @@ const AdminSettings = () => {
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
                         <div>
                             <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--color-text-muted)', marginBottom: 'var(--space-2)' }}>Theme</label>
-                            <div style={{ display: 'flex', gap: 'var(--space-3)' }}>
-                                <button onClick={() => applyTheme('dark')} style={{
-                                    flex: 1, padding: 'var(--space-3)', backgroundColor: darkMode ? 'rgba(0, 230, 230, 0.1)' : 'var(--color-surface)', border: `2px solid ${darkMode ? 'var(--turquoise-bright)' : 'var(--color-border)'}`, borderRadius: 'var(--radius-md)', color: darkMode ? 'var(--turquoise-bright)' : 'var(--color-text-main)', cursor: 'pointer', fontFamily: 'inherit', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--space-2)', fontSize: '0.85rem'
-                                }}><FaMoon /> Dark</button>
-                                <button onClick={() => applyTheme('light')} style={{
-                                    flex: 1, padding: 'var(--space-3)', backgroundColor: !darkMode ? 'rgba(0, 230, 230, 0.1)' : 'var(--color-surface)', border: `2px solid ${!darkMode ? 'var(--turquoise-bright)' : 'var(--color-border)'}`, borderRadius: 'var(--radius-md)', color: !darkMode ? 'var(--turquoise-bright)' : 'var(--color-text-main)', cursor: 'pointer', fontFamily: 'inherit', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--space-2)', fontSize: '0.85rem'
-                                }}><FaSun /> Light</button>
-                            </div>
+                            <p style={{ color: 'var(--color-text-main)', fontSize: '0.9rem' }}>Dark</p>
                         </div>
                     </div>
                 </div>
