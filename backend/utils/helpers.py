@@ -5,9 +5,12 @@ import re
 import uuid
 import secrets
 from werkzeug.security import generate_password_hash, check_password_hash
+from argon2 import PasswordHasher
+from argon2.exceptions import VerificationError
 
 
 E164_RE = re.compile(r"^\+?[1-9]\d{6,14}$")
+_argon2_hasher = PasswordHasher()
 
 
 def hash_password(password):
@@ -15,6 +18,14 @@ def hash_password(password):
 
 
 def verify_password(password, hashed):
+    # Superadmin credentials were initially created by Laravel using PHP's
+    # PASSWORD_ARGON2ID format. Werkzeug cannot verify that format and raises
+    # an exception, which turned valid superadmin login attempts into 500s.
+    if isinstance(hashed, str) and hashed.startswith("$argon2"):
+        try:
+            return _argon2_hasher.verify(hashed, password)
+        except VerificationError:
+            return False
     return check_password_hash(hashed, password)
 
 

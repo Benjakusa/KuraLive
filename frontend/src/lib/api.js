@@ -16,22 +16,35 @@ async function request(endpoint, options = {}) {
         config.body = JSON.stringify(config.body);
     }
 
-    const response = await fetch(`${API_BASE}${endpoint}`, config);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 45000);
+    config.signal = controller.signal;
 
-    if (!response.ok) {
-        let errorMsg = `Request failed with status ${response.status}`;
-        try {
-            const errData = await response.json();
-            errorMsg = errData.error || errData.message || errorMsg;
-        } catch (e) { }
-        throw new Error(errorMsg);
-    }
+    try {
+        const response = await fetch(`${API_BASE}${endpoint}`, config);
 
-    const contentType = response.headers.get('content-type');
-    if (contentType && contentType.includes('application/json')) {
-        return response.json();
+        if (!response.ok) {
+            let errorMsg = `Request failed with status ${response.status}`;
+            try {
+                const errData = await response.json();
+                errorMsg = errData.error || errData.message || errorMsg;
+            } catch (e) { }
+            throw new Error(errorMsg);
+        }
+
+        const contentType = response.headers.get('content-type');
+        if (contentType && contentType.includes('application/json')) {
+            return await response.json();
+        }
+        return await response.text();
+    } catch (error) {
+        if (error.name === 'AbortError') {
+            throw new Error('The server did not respond within 45 seconds. Check that the Render backend is running and connected to its database, then try again.');
+        }
+        throw error;
+    } finally {
+        clearTimeout(timeoutId);
     }
-    return response.text();
 }
 
 export const api = {
