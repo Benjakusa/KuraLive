@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { FaCog, FaBell, FaShieldAlt, FaPalette, FaEye, FaKey, FaDownload, FaExclamationTriangle } from 'react-icons/fa';
 import { useAuth } from '../../contexts/AuthContext';
+import api from '../../lib/api';
 
 const AdminSettings = () => {
     const { currentUser } = useAuth();
@@ -10,6 +11,39 @@ const AdminSettings = () => {
     const [showApiKey, setShowApiKey] = useState(false);
     const [confirmDialog, setConfirmDialog] = useState(null);
     const [saveStatus, setSaveStatus] = useState('');
+    const [currentPassword, setCurrentPassword] = useState('');
+    const [newPassword, setNewPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
+    const [passwordStatus, setPasswordStatus] = useState('');
+    const [passwordError, setPasswordError] = useState('');
+    const [isChangingPassword, setIsChangingPassword] = useState(false);
+
+    const handleChangePassword = async (event) => {
+        event.preventDefault();
+        setPasswordError('');
+        setPasswordStatus('');
+        if (newPassword !== confirmPassword) {
+            setPasswordError('The new passwords do not match.');
+            return;
+        }
+        if (newPassword.length < 8 || !/[A-Z]/.test(newPassword) || !/[a-z]/.test(newPassword) || !/[0-9]/.test(newPassword) || !/[!@#$%^&*(),.?":{}|<>_\-]/.test(newPassword)) {
+            setPasswordError('Use at least 8 characters with uppercase and lowercase letters, a number, and a symbol.');
+            return;
+        }
+
+        setIsChangingPassword(true);
+        try {
+            await api.changePassword(currentPassword, newPassword);
+            setCurrentPassword('');
+            setNewPassword('');
+            setConfirmPassword('');
+            setPasswordStatus('Password changed successfully.');
+        } catch (error) {
+            setPasswordError(error.message || 'Could not change password.');
+        } finally {
+            setIsChangingPassword(false);
+        }
+    };
 
     const handleSaveSettings = () => {
         setSaveStatus('saving');
@@ -127,6 +161,19 @@ const AdminSettings = () => {
                 </div>
 
                 <div className="card" style={{ padding: 'var(--space-6)' }}>
+                    <h3 style={{ fontSize: '1rem', margin: '0 0 var(--space-2)', display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}><FaKey /> Change Password</h3>
+                    <p style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem', marginBottom: 'var(--space-4)' }}>Update the password for {currentUser?.email || 'your account'}.</p>
+                    <form onSubmit={handleChangePassword} style={{ display: 'grid', gap: 'var(--space-3)' }}>
+                        <label style={passwordLabelStyle}>Current password<input className="input" type="password" autoComplete="current-password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} required /></label>
+                        <label style={passwordLabelStyle}>New password<input className="input" type="password" autoComplete="new-password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} required /></label>
+                        <label style={passwordLabelStyle}>Confirm new password<input className="input" type="password" autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required /></label>
+                        {passwordError && <p role="alert" style={{ color: 'var(--danger)', fontSize: '0.85rem' }}>{passwordError}</p>}
+                        {passwordStatus && <p role="status" style={{ color: 'var(--success)', fontSize: '0.85rem' }}>{passwordStatus}</p>}
+                        <button className="btn btn-primary" type="submit" disabled={isChangingPassword || !currentPassword || !newPassword || !confirmPassword} style={{ width: '100%', justifyContent: 'center' }}>{isChangingPassword ? 'Updating…' : 'Change Password'}</button>
+                    </form>
+                </div>
+
+                <div className="card" style={{ padding: 'var(--space-6)' }}>
                     <h3 style={{ fontSize: '1rem', margin: '0 0 var(--space-4)', display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}><FaCog /> Data Management</h3>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
                         <button onClick={handleClearCache} className="btn btn-outline" style={{ width: '100%', justifyContent: 'center' }}><FaDownload style={{ marginRight: 'var(--space-2)' }} /> Clear Local Cache</button>
@@ -166,6 +213,13 @@ const AdminSettings = () => {
             )}
         </div>
     );
+};
+
+const passwordLabelStyle = {
+    display: 'grid',
+    gap: 'var(--space-2)',
+    color: 'var(--color-text-muted)',
+    fontSize: '0.85rem',
 };
 
 const ToggleSetting = ({ label, description, checked, onChange }) => (
